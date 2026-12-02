@@ -64,14 +64,26 @@ struct r23b_rom {
 	uint8_t			rfe_opt;
 	uint8_t			country_code;
 
-	struct {
-		uint8_t reserved1[52];
-		uint16_t vid;
-		uint16_t pid;
-		uint8_t reserved2[3];
-		uint8_t macaddr[IEEE80211_ADDR_LEN];
-		uint8_t reserved3[243];
-	} __packed usb;
+	union {
+		struct {
+			uint8_t reserved1[52];
+			uint16_t vid;
+			uint16_t pid;
+			uint8_t reserved2[3];
+			uint8_t macaddr[IEEE80211_ADDR_LEN];
+			uint8_t reserved3[243];
+		} __packed usb;
+
+		struct {
+			uint8_t reserved1[4];
+			uint8_t macaddr[IEEE80211_ADDR_LEN];
+			uint16_t vid;
+			uint16_t pid;
+			uint16_t svid;
+			uint16_t smid;
+			uint8_t reserved2[290];
+		} __packed pci;
+	};
 } __packed;
 
 _Static_assert(sizeof(struct r23b_rom) == R23B_EFUSE_MAP_LEN,
