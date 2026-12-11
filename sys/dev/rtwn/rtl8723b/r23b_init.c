@@ -153,6 +153,8 @@ r23b_post_init(struct rtwn_softc *sc)
 	struct r23b_fw_cmd_antinv cmd;
 	const uint8_t ps_tdma[5] = { 0x8, 0x0, 0x0, 0x0, 0x0 };
 #endif
+	/* Enable per-packet TX report. */
+	rtwn_setbits_1(sc, R88E_TX_RPT_CTRL, 0, R88E_TX_RPT1_ENA);
 
 	if (sc->macid_rpt2_max_num > 0) {
 		rtwn_setbits_1(sc, R88E_TX_RPT_CTRL, 0, R88E_TX_RPT2_ENA);

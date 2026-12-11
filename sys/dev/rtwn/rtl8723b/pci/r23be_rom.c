@@ -19,6 +19,10 @@
 #include <sys/endian.h>
 #include <sys/linker.h>
 
+#include <machine/bus.h>
+#include <machine/resource.h>
+#include <sys/rman.h>
+
 #include <net/if.h>
 #include <net/ethernet.h>
 #include <net/if_media.h>
@@ -28,6 +32,8 @@
 
 #include <dev/rtwn/if_rtwnreg.h>
 #include <dev/rtwn/if_rtwnvar.h>
+
+#include <dev/rtwn/pci/rtwn_pci_var.h>
 
 #include <dev/rtwn/rtl8723b/r23b.h>
 #include <dev/rtwn/rtl8723b/r23b_rom_image.h>

@@ -66,22 +66,22 @@ struct r23b_rom {
 
 	union {
 		struct {
-			uint8_t reserved1[52];
-			uint16_t vid;
-			uint16_t pid;
-			uint8_t reserved2[3];
-			uint8_t macaddr[IEEE80211_ADDR_LEN];
-			uint8_t reserved3[243];
+			uint8_t	reserved1[52];
+			uint16_t	vid;
+			uint16_t	pid;
+			uint8_t	reserved2[3];
+			uint8_t	macaddr[IEEE80211_ADDR_LEN];
+			uint8_t	reserved3[243];
 		} __packed usb;
 
 		struct {
-			uint8_t reserved1[4];
-			uint8_t macaddr[IEEE80211_ADDR_LEN];
-			uint16_t vid;
-			uint16_t pid;
-			uint16_t svid;
-			uint16_t smid;
-			uint8_t reserved2[290];
+			uint8_t	reserved1[4];
+			uint8_t	macaddr[IEEE80211_ADDR_LEN];
+			uint16_t	vid;
+			uint16_t	pid;
+			uint16_t	svid;
+			uint16_t	smid;
+			uint8_t	reserved2[290];
 		} __packed pci;
 	};
 } __packed;
