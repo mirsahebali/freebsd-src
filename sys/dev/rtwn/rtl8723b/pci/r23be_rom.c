@@ -35,8 +35,11 @@
 
 #include <dev/rtwn/pci/rtwn_pci_var.h>
 
-#include <dev/rtwn/rtl8723b/r23b.h>
+#include <dev/rtwn/rtl8192e/r92e_var.h>
+
 #include <dev/rtwn/rtl8723b/r23b_rom_image.h>
+#include <dev/rtwn/rtl8723b/r23b_var.h>
+#include <dev/rtwn/rtl8723b/r23b.h>
 
 #include <dev/rtwn/rtl8723b/pci/r23be.h>
 
@@ -44,6 +47,23 @@ void
 r23be_parse_rom(struct rtwn_softc *sc, uint8_t *buf)
 {
 	struct r23b_rom *rom = (struct r23b_rom *)buf;
+	struct r23b_softc *rs = sc->sc_priv;
+
+	switch (rs->ant_sel) {
+		case 1:
+			rs->ant_main = false;
+			break;
+		case 2:
+			rs->ant_main = true;
+			break;
+		default:
+			rs->ant_main = !(rom->rf_bt_opt & R23B_RF_BT_OPT_ANT_AUX);
+			break;
+	}
+
+	if (bootverbose)
+		device_printf(sc->sc_dev, "%s: antenna on %s port\n", __func__,
+		    rs->ant_main ? "main (S1)" : "aux (S0)");
 
 	r23b_parse_rom(sc, buf);
 	IEEE80211_ADDR_COPY(sc->sc_ic.ic_macaddr, rom->pci.macaddr);

@@ -67,9 +67,17 @@ static void
 r23be_attach_private(struct rtwn_softc *sc)
 {
 	struct r23b_softc *rs;
+	struct sysctl_ctx_list *ctx = device_get_sysctl_ctx(sc->sc_dev);
+	struct sysctl_oid *tree = device_get_sysctl_tree(sc->sc_dev);
 
 	sc->sc_priv = rs = malloc(sizeof(struct r23b_softc),
 	    M_RTWN_PRIV, M_WAITOK | M_ZERO);
+
+	rs->ant_sel = 0;
+	SYSCTL_ADD_INT(ctx, SYSCTL_CHILDREN(tree), OID_AUTO,
+		"ant_sel", CTLFLAG_RDTUN, &rs->ant_sel, rs->ant_sel,
+		"Antenna port (0 - efuse, 1 - aux, 2 - main)");
+
 }
 
 static void
@@ -90,7 +98,7 @@ r23be_attach(struct rtwn_pci_softc *pc)
 	pc->pc_tx_postsetup		= r23be_tx_postsetup;
 	pc->pc_copy_tx_desc		= r23be_copy_tx_desc;
 	pc->pc_enable_intr		= r23be_enable_intr;
-	pc->pc_get_intr_status		= r88ee_get_intr_status;
+	pc->pc_get_intr_status		= r23be_get_intr_status;
 
 	pc->pc_qmap			= 0xf5b1;
 	pc->tcr				= 0x03008200;

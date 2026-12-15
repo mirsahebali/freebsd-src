@@ -69,6 +69,65 @@ r23be_enable_intr(struct rtwn_pci_softc *pc)
 	rtwn_write_4(sc, R88E_HIMRE, R23BE_INT_ENABLE_EX);
 }
 
+int
+r23be_get_intr_status(struct rtwn_pci_softc *pc, int *rings)
+{
+	struct rtwn_softc *sc = &pc->pc_sc;
+	uint32_t status, status_ex;
+	int ret;
+
+	*rings = 0;
+	status = rtwn_read_4(sc, R88E_HISR);
+	status_ex = rtwn_read_4(sc, R88E_HISRE);
+	RTWN_DPRINTF(sc, RTWN_DEBUG_INTR, "%s: HISR %08X, HISRE %08X\n",
+	    __func__, status, status_ex);
+	if ((status == 0 || status == 0xffffffff) &&
+	    (status_ex == 0 || status_ex == 0xffffffff))
+		return (0);
+
+	/* Disable interrupts */
+	rtwn_write_4(sc, R88E_HIMR, 0);
+	rtwn_write_4(sc, R88E_HIMRE, 0);
+
+	/* Ack interrupts */
+	rtwn_write_4(sc, R88E_HISR, status);
+	rtwn_write_4(sc, R88E_HISRE, status_ex);
+
+	if (status & R88E_HIMR_HIGHDOK)
+		*rings |= (1 << RTWN_PCI_HIGH_QUEUE);
+	if (status & R88E_HIMR_MGNTDOK)
+		*rings |= (1 << RTWN_PCI_MGNT_QUEUE);
+	if (status & R88E_HIMR_BKDOK)
+		*rings |= (1 << RTWN_PCI_BK_QUEUE);
+	if (status & R88E_HIMR_BEDOK)
+		*rings |= (1 << RTWN_PCI_BE_QUEUE);
+	if (status & R88E_HIMR_VIDOK)
+		*rings |= (1 << RTWN_PCI_VI_QUEUE);
+	if (status & R88E_HIMR_VODOK)
+		*rings |= (1 << RTWN_PCI_VO_QUEUE);
+
+	ret = 0;
+	if (status_ex & R88E_HIMRE_RXERR)
+		ret |= RTWN_PCI_INTR_RX_ERROR;
+	if (status_ex & R88E_HIMRE_RXFOVW)
+		ret |= RTWN_PCI_INTR_RX_OVERFLOW;
+	if (status & R88E_HIMR_RDU)
+		ret |= RTWN_PCI_INTR_RX_DESC_UNAVAIL;
+	if (status & R88E_HIMR_ROK)
+		ret |= RTWN_PCI_INTR_RX_DONE;
+	if (status_ex & R88E_HIMRE_TXERR)
+		ret |= RTWN_PCI_INTR_TX_ERROR;
+	if (status_ex & R88E_HIMRE_TXFOVW)
+		ret |= RTWN_PCI_INTR_TX_OVERFLOW;
+	/* 8723BE uses C2HCMD to map _INTR_TX_REPORT */
+	if (status & (R88E_HIMR_TXRPT | R88E_HIMR_C2HCMD))
+		ret |= RTWN_PCI_INTR_TX_REPORT;
+	if (status & R88E_HIMR_PSTIMEOUT)
+		ret |= RTWN_PCI_INTR_PS_TIMEOUT;
+
+	return (ret);
+}
+
 void
 r23be_init_intr(struct rtwn_softc *sc)
 {

@@ -1,5 +1,4 @@
 /*
- * Copyright (c) 2026 Ahmad Khalifa <vexeduxr@FreeBSD.org>
  * Copyright (c) 2026 Mir Saheb Ali <mirsahebali@pm.me>
  *
  * SPDX-License-Identifier: BSD-2-Clause

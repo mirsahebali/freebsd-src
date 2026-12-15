@@ -100,8 +100,7 @@ r88ee_get_intr_status(struct rtwn_pci_softc *pc, int *rings)
 		ret |= RTWN_PCI_INTR_TX_ERROR;
 	if (status_ex & R88E_HIMRE_TXFOVW)
 		ret |= RTWN_PCI_INTR_TX_OVERFLOW;
-	/* 8723BE uses C2HCMD to map _INTR_TX_REPORT */
-	if (status & (R88E_HIMR_TXRPT | R88E_HIMR_C2HCMD))
+	if (status & R88E_HIMR_TXRPT)
 		ret |= RTWN_PCI_INTR_TX_REPORT;
 	if (status & R88E_HIMR_PSTIMEOUT)
 		ret |= RTWN_PCI_INTR_PS_TIMEOUT;

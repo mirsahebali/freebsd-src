@@ -36,13 +36,17 @@
 #include <dev/rtwn/rtl8192c/r92c_reg.h>
 #include <dev/rtwn/rtl8192c/r92c_var.h>
 #include <dev/rtwn/rtl8192c/r92c_rx_desc.h>
+#include <dev/rtwn/rtl8192e/r92e_rom_defs.h>
+
+#include <dev/rtwn/rtl8192e/r92e_var.h>
 
 #include <dev/rtwn/rtl8188e/pci/r88ee.h>
 #include <dev/rtwn/rtl8188e/pci/r88ee_reg.h>
 
-#include <dev/rtwn/rtl8723b/r23b_reg.h>
 #include <dev/rtwn/rtl8723b/pci/r23be_reg.h>
 #include <dev/rtwn/rtl8723b/pci/r23be.h>
+#include <dev/rtwn/rtl8723b/r23b_reg.h>
+#include <dev/rtwn/rtl8723b/r23b_var.h>
 
 #include <dev/rtwn/rtl8812a/r12a.h>
 #include <dev/rtwn/rtl8812a/r12a_reg.h>
@@ -66,7 +70,7 @@ r23be_check_pci_dma_hang(struct rtwn_softc *sc)
 	/* 
 	 * Read 0x350 Bit[25] if BIT(0) : RX hang
 	 * Read 0x350 Bit[24] if BIT(1) : TX hang
-	 * i.e 0x3
+	 * i.e 0x3 either hang
 	 */
 	tmp = rtwn_read_1(sc, R23BE_DBI_CTRL + 3);
 	return ((tmp & 0x03) != 0);
@@ -400,14 +404,17 @@ r23be_classify_intr(struct rtwn_softc *sc, void *buf, int len)
 void
 r23be_init_bb(struct rtwn_softc *sc)
 {
+	struct r23b_softc *rs = sc->sc_priv;
+
 	rtwn_setbits_2(sc, R92C_SYS_FUNC_EN, 0,
-		R92C_SYS_FUNC_EN_BBRSTB |
-		R92C_SYS_FUNC_EN_BB_GLB_RST |
-		R92C_SYS_FUNC_EN_DIO_RF);
+	   R92C_SYS_FUNC_EN_BBRSTB |
+	   R92C_SYS_FUNC_EN_BB_GLB_RST |
+	   R92C_SYS_FUNC_EN_DIO_RF);
 
 	rtwn_setbits_4(sc, R92C_LEDCFG0, 0, 0x00800000);
 
-	rtwn_write_4(sc, R23B_ANT_SEL, R23B_ANT_SEL_S0);
+	rtwn_write_4(sc, R23B_ANT_SEL,
+	    rs->ant_main ? R23B_ANT_SEL_S1 : R23B_ANT_SEL_S0);
 
 	r23b_init_bb_common(sc);
 }

@@ -55,6 +55,7 @@ struct r23b_rom {
 	uint8_t			rf_board_opt;
 	uint8_t			rf_feature_opt;
 	uint8_t			rf_bt_opt;
+#define R23B_RF_BT_OPT_ANT_AUX	0x40
 	uint8_t			version;
 	uint8_t			customer_id;
 	uint8_t			tx_bswing_2g;

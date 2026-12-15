@@ -34,6 +34,7 @@ void	r23be_enable_intr(struct rtwn_pci_softc *);
 void	r23be_init_intr(struct rtwn_softc *);
 void	r23be_get_rx_stats(struct rtwn_softc *, struct ieee80211_rx_stats *,
     const void *, const void *);
+int	r23be_get_intr_status(struct rtwn_pci_softc *, int *);
 
 /* r23be_tx.c */
 void	r23be_setup_tx_desc(struct rtwn_pci_softc *, void *, uint32_t);
