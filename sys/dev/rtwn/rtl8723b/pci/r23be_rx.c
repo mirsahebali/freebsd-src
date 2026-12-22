@@ -58,6 +58,7 @@ r23be_start_xfers(struct rtwn_softc *sc)
 	/* Clear pending interrupts. */
 	rtwn_write_4(sc, R88E_HISR, 0xffffffff);
 	rtwn_write_4(sc, R88E_HISRE, 0xffffffff);
+	/* Clears the bit on W1C status register */
 	rtwn_setbits_4(sc, R92C_HSISR, 0, 0);
 
 	/* No HSISR Handler, keep host system sources marked. */
@@ -98,7 +99,7 @@ r23be_get_intr_status(struct rtwn_pci_softc *pc, int *rings)
 	status &= R23BE_INT_ENABLE;
 	status_ex &= R23BE_INT_ENABLE_EX;
 
-	if (status == 0 && status_ex== 0)
+	if (status == 0 && status_ex == 0)
 		return (0);
 
 	/* Disable interrupts */
