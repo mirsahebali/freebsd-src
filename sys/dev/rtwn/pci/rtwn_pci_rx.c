@@ -409,10 +409,10 @@ rtwn_pci_intr(void *arg)
 	    __func__, status, tx_rings);
 	if (status == 0 && tx_rings == 0) {
 		/*
-		* Prevents early exits of this procedure which leads to
-		* skipping the call of `rtwn_pci_enable_intr`.
-		* (Strictly needed for 8723BE and doesn't affect other cards)
-		*/
+		 * Prevents early exits of this procedure which leads to
+		 * skipping the call of `rtwn_pci_enable_intr`.
+		 * (Strictly needed for 8723BE and doesn't affect other cards)
+		 */
 		if (sc->sc_flags & RTWN_RUNNING)
 			rtwn_pci_enable_intr(pc);
 		goto unlock;
